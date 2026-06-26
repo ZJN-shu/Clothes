@@ -310,13 +310,13 @@ spring:
   datasource:
     url: jdbc:mysql://localhost:3306/outfit_assistant
     username: root
-    password: 1234
+    password: 你的MySQL密码
 
   data:
     redis:
-      host: 101.201.100.137
+      host: 你的Redis地址
       port: 6379
-      password: 850631
+      password: 你的Redis密码
 
 llm:
   api-key: sk-xxxxxxxx           # 通义千问 API Key
