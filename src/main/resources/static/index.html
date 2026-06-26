@@ -1,0 +1,1400 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>衣橱小助手 - 智能穿搭</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="/api/css/style.css">
+</head>
+<body>
+
+<!-- ==================== 登录页 ==================== -->
+<div id="loginPage" class="login-page">
+    <div class="login-card">
+        <div class="logo">👗</div>
+        <h2>衣橱小助手</h2>
+        <p>懂你的时尚决策陪伴者</p>
+
+        <!-- 登录/注册切换 -->
+        <ul class="nav nav-pills nav-fill mb-4" style="gap:8px;">
+            <li class="nav-item flex-grow-1"><button class="nav-link active" id="tabLogin" onclick="switchAuthTab('login')">登录</button></li>
+            <li class="nav-item flex-grow-1"><button class="nav-link" id="tabRegister" onclick="switchAuthTab('register')">注册</button></li>
+        </ul>
+
+        <!-- 登录表单 -->
+        <div id="loginForm">
+            <div class="mb-3 text-start">
+                <label class="form-label fw-medium">用户名</label>
+                <input id="loginUsername" type="text" class="form-control" placeholder="输入用户名"
+                       onkeydown="if(event.key==='Enter')doLogin()">
+            </div>
+            <div class="mb-3 text-start">
+                <label class="form-label fw-medium">密码</label>
+                <input id="loginPassword" type="password" class="form-control" placeholder="输入密码"
+                       onkeydown="if(event.key==='Enter')doLogin()">
+            </div>
+            <button class="btn btn-primary w-100" onclick="doLogin()">🔑 登录</button>
+            <div id="loginError" class="text-danger small mt-2 text-center" style="display:none;"></div>
+        </div>
+
+        <!-- 注册表单 -->
+        <div id="registerForm" style="display:none;">
+            <div class="mb-3 text-start">
+                <label class="form-label fw-medium">用户名</label>
+                <input id="regUsername" type="text" class="form-control" placeholder="3-50个字符"
+                       onkeydown="if(event.key==='Enter')doRegister()">
+            </div>
+            <div class="mb-3 text-start">
+                <label class="form-label fw-medium">密码</label>
+                <input id="regPassword" type="password" class="form-control" placeholder="6位以上"
+                       onkeydown="if(event.key==='Enter')doRegister()">
+            </div>
+            <div class="mb-3 text-start">
+                <label class="form-label fw-medium">确认密码</label>
+                <input id="regPassword2" type="password" class="form-control" placeholder="再次输入密码"
+                       onkeydown="if(event.key==='Enter')doRegister()">
+            </div>
+            <div class="mb-3 text-start">
+                <label class="form-label fw-medium">昵称（选填）</label>
+                <input id="regNickname" type="text" class="form-control" placeholder="给自己取个名字">
+            </div>
+            <button class="btn btn-primary w-100" onclick="doRegister()">✨ 注册</button>
+            <div id="registerError" class="text-danger small mt-2 text-center" style="display:none;"></div>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== 主应用 ==================== -->
+<div id="appMain" style="display:none;">
+
+    <!-- 顶部导航 -->
+    <nav class="navbar navbar-expand-lg sticky-top">
+        <div class="container-fluid px-3">
+            <a class="navbar-brand" href="javascript:void(0)"><i class="bi bi-handbag-fill"></i> 衣橱小助手</a>
+            <div class="d-flex align-items-center gap-2">
+                <span id="userBadge" class="badge bg-light text-dark px-3 py-2" style="font-weight:500;">
+                    <i class="bi bi-person-circle"></i> <span id="userNameDisplay">用户</span>
+                </span>
+                <button class="btn btn-sm btn-outline-primary" onclick="doLogout()">退出</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 页面内容 -->
+    <div class="page-container">
+
+        <!-- ===== 导航标签 ===== -->
+        <ul class="nav nav-pills nav-fill mb-4 gap-2" style="flex-wrap:nowrap;overflow-x:auto;">
+            <li class="nav-item"><a class="nav-link active" href="javascript:void(0)" data-page="dashboard" onclick="switchPage(this)">
+                <i class="bi bi-house-door"></i> 首页</a></li>
+            <li class="nav-item"><a class="nav-link" href="javascript:void(0)" data-page="wardrobe" onclick="switchPage(this)">
+                <i class="bi bi-grid-3x3-gap-fill"></i> 衣柜</a></li>
+            <li class="nav-item"><a class="nav-link" href="javascript:void(0)" data-page="profile" onclick="switchPage(this)">
+                <i class="bi bi-person-heart"></i> 档案</a></li>
+            <li class="nav-item"><a class="nav-link" href="javascript:void(0)" data-page="recommend" onclick="switchPage(this)">
+                <i class="bi bi-magic"></i> 搭配</a></li>
+            <li class="nav-item"><a class="nav-link" href="javascript:void(0)" data-page="community" onclick="switchPage(this)">
+                <i class="bi bi-chat-dots"></i> 社区</a></li>
+            <li class="nav-item"><a class="nav-link" href="javascript:void(0)" data-page="fashion" onclick="switchPage(this)">
+                <i class="bi bi-newspaper"></i> 资讯</a></li>
+        </ul>
+
+        <!-- ====== Page: 首页 ====== -->
+        <div id="page-dashboard" class="page-section active">
+            <div class="hero-section">
+                <h1>👋 今天穿什么？</h1>
+                <p>让AI帮你搞定每日穿搭，从衣柜到搭配，一站式时尚决策</p>
+            </div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <div class="card stat-card">
+                        <div class="number" id="dashWardrobeCount">-</div>
+                        <div class="label">衣柜衣物</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card stat-card">
+                        <div class="number" id="dashWearCount">-</div>
+                        <div class="label">穿着总次数</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card stat-card">
+                        <div class="number" id="dashOutfits">-</div>
+                        <div class="label">推荐方案</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-md-5">
+                    <div class="card">
+                        <div class="card-header"><i class="bi bi-cloud-sun"></i> 今日天气</div>
+                        <div class="card-body">
+                            <div id="weatherLoading" class="text-center py-3">
+                                <div class="spinner-fashion"></div><p class="mt-2 text-muted small">获取天气中...</p>
+                            </div>
+                            <div id="weatherDisplay" style="display:none;">
+                                <div class="weather-widget">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <div class="condition" id="dashWeatherCond">☀️ 晴</div>
+                                            <div class="small opacity-75 mt-1" id="dashWeatherCity">北京市</div>
+                                        </div>
+                                        <div class="text-end">
+                                            <div class="temp"><span id="dashWeatherTemp">22</span>°C</div>
+                                            <div class="small opacity-75">湿度 <span id="dashWeatherHumidity">45</span>%</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mt-2">
+                                <button class="btn btn-sm btn-outline-primary w-100" onclick="quickRecommend()">
+                                    <i class="bi bi-magic"></i> 根据天气快速搭配
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-7">
+                    <div class="card">
+                        <div class="card-header"><i class="bi bi-star-fill" style="color:var(--accent)"></i> 快速操作</div>
+                        <div class="card-body">
+                            <div class="row g-2">
+                                <div class="col-6"><button class="btn btn-outline-primary w-100 py-3" onclick="switchPageByName('wardrobe');openAddClothing()">
+                                    <i class="bi bi-plus-circle d-block mb-1" style="font-size:1.5rem;"></i>添加衣物</button></div>
+                                <div class="col-6"><button class="btn btn-outline-primary w-100 py-3" onclick="switchPageByName('profile')">
+                                    <i class="bi bi-person-heart d-block mb-1" style="font-size:1.5rem;"></i>完善档案</button></div>
+                                <div class="col-6"><button class="btn btn-outline-primary w-100 py-3" onclick="switchPageByName('recommend')">
+                                    <i class="bi bi-magic d-block mb-1" style="font-size:1.5rem;"></i>获取搭配</button></div>
+                                <div class="col-6"><button class="btn btn-outline-primary w-100 py-3" onclick="switchPageByName('fashion')">
+                                    <i class="bi bi-newspaper d-block mb-1" style="font-size:1.5rem;"></i>时尚资讯</button></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ====== Page: 衣柜 ====== -->
+        <div id="page-wardrobe" class="page-section">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="fw-bold mb-0"><i class="bi bi-grid-3x3-gap-fill" style="color:var(--primary)"></i> 我的衣柜</h4>
+                <button class="btn btn-primary" onclick="openAddClothing()"><i class="bi bi-plus-lg"></i> 添加衣物</button>
+            </div>
+            <div class="row g-2 mb-3">
+                <div class="col-auto"><select id="wardrobeCategoryFilter" class="form-select form-select-sm" onchange="loadWardrobe()">
+                    <option value="">全部分类</option>
+                </select></div>
+                <div class="col-auto"><select id="wardrobeSeasonFilter" class="form-select form-select-sm" onchange="loadWardrobe()">
+                    <option value="">全部季节</option>
+                    <option value="0">四季</option>
+                    <option value="1">春</option><option value="2">夏</option>
+                    <option value="3">秋</option><option value="4">冬</option>
+                </select></div>
+            </div>
+            <div id="wardrobeContent">
+                <div class="text-center py-5"><div class="spinner-fashion"></div><p class="mt-2 text-muted">加载中...</p></div>
+            </div>
+        </div>
+
+        <!-- ====== Page: 档案 ====== -->
+        <div id="page-profile" class="page-section">
+            <h4 class="fw-bold mb-3"><i class="bi bi-person-heart" style="color:var(--primary)"></i> 个人档案</h4>
+            <div class="row g-3">
+                <!-- 体质信息 -->
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header"><i class="bi bi-rulers"></i> 体质信息</div>
+                        <div class="card-body">
+                            <div class="row g-2">
+                                <div class="col-6">
+                                    <label class="form-label small">身高 (cm)</label>
+                                    <input id="pfHeight" type="number" class="form-control" placeholder="165">
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label small">体重 (kg)</label>
+                                    <input id="pfWeight" type="number" step="0.1" class="form-control" placeholder="55">
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label small">腰围 (cm)</label>
+                                    <input id="pfWaist" type="number" class="form-control" placeholder="68">
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label small">臀围 (cm)</label>
+                                    <input id="pfHip" type="number" class="form-control" placeholder="90">
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label small">体型</label>
+                                    <select id="pfBodyShape" class="form-select">
+                                        <option value="">选择体型</option>
+                                        <option value="pear">梨形</option>
+                                        <option value="apple">苹果形</option>
+                                        <option value="hourglass">沙漏形</option>
+                                        <option value="rectangle">矩形</option>
+                                        <option value="inverted">倒三角</option>
+                                    </select>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label small">身体状态备注</label>
+                                    <input id="pfNote" type="text" class="form-control" placeholder="如: 近期浮肿/增肌期">
+                                </div>
+                            </div>
+                            <button class="btn btn-primary w-100 mt-3" onclick="saveBodyProfile()">保存体质信息</button>
+                            <div id="bmiDisplay" class="text-center mt-2 small text-muted" style="display:none;"></div>
+                        </div>
+                    </div>
+                </div>
+                <!-- 风格偏好 -->
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header"><i class="bi bi-hearts"></i> 风格偏好</div>
+                        <div class="card-body">
+                            <div class="mb-2">
+                                <label class="form-label small">喜欢的风格</label>
+                                <input id="pfStyles" type="text" class="form-control" placeholder="休闲,简约,复古">
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label small">喜欢的颜色</label>
+                                <input id="pfColors" type="text" class="form-control" placeholder="黑色,白色,蓝色">
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label small">不喜欢的颜色</label>
+                                <input id="pfColorAvoid" type="text" class="form-control" placeholder="粉色,紫色">
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label small">常去场合</label>
+                                <input id="pfOccasions" type="text" class="form-control" placeholder="office,daily,date">
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label small">预算范围</label>
+                                <select id="pfBudget" class="form-select">
+                                    <option value="flexible">不限</option>
+                                    <option value="low">平价</option>
+                                    <option value="mid">中等</option>
+                                    <option value="high">高端</option>
+                                </select>
+                            </div>
+                            <button class="btn btn-primary w-100" onclick="savePreferences()">保存偏好设置</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 偏好历程（记忆系统） -->
+            <div class="card mt-3">
+                <div class="card-header"><i class="bi bi-brain"></i> 我的风格记忆</div>
+                <div class="card-body">
+                    <p class="small text-muted mb-2">基于你的浏览、点赞、评论行为，AI自动学习的风格偏好（随时间衰减）</p>
+                    <div id="memoryPreferences" class="d-flex flex-wrap gap-2 mb-2"></div>
+                    <div id="memoryTimeline" class="small text-muted"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ====== Page: 搭配推荐 ====== -->
+        <div id="page-recommend" class="page-section">
+            <h4 class="fw-bold mb-3"><i class="bi bi-magic" style="color:var(--primary)"></i> 智能穿搭推荐</h4>
+            <div class="card mb-3">
+                <div class="card-body">
+                    <div class="row g-2 align-items-end">
+                        <div class="col-md-4">
+                            <label class="form-label small fw-medium">👔 场合</label>
+                            <select id="recOccasion" class="form-select">
+                                <option value="日常通勤">日常通勤</option>
+                                <option value="商务会议">商务会议</option>
+                                <option value="约会">约会</option>
+                                <option value="运动">运动</option>
+                                <option value="聚会">聚会</option>
+                                <option value="旅行">旅行</option>
+                                <option value="面试">面试</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-medium">💭 心情 / 风格倾向</label>
+                            <input id="recMood" type="text" class="form-control" placeholder="想穿得温柔一些...">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-medium">📍 城市</label>
+                            <input id="recCity" type="text" class="form-control" placeholder="如: 北京" value="北京">
+                        </div>
+                    </div>
+                    <div class="mt-3 d-flex gap-2">
+                        <button class="btn btn-primary" onclick="getRecommendation()">
+                            <i class="bi bi-magic"></i> AI智能推荐</button>
+                        <button class="btn btn-accent" onclick="getRuleRecommendation()">
+                            <i class="bi bi-gear"></i> 规则推荐</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="recResult" style="display:none;">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h5 class="fw-bold mb-0"><span id="recTitle">今日推荐</span>
+                        <span id="recModeBadge" class="badge bg-info ms-2" style="font-size:0.7rem;">hybrid</span></h5>
+                    <small class="text-muted" id="recWeather"></small>
+                </div>
+                <div id="recExplanation" class="alert alert-fashion mb-3"></div>
+                <div id="recOutfits"></div>
+                <div id="recFollowUp" class="card mt-3">
+                    <div class="card-body text-center">
+                        <p class="mb-2" id="recQuestion">你觉得这套搭配怎么样？需要调整吗？</p>
+                        <button class="feedback-btn me-2" onclick="submitFeedback(1)">😊 喜欢</button>
+                        <button class="feedback-btn" onclick="submitFeedback(2)">🤔 需要调整</button>
+                    </div>
+                </div>
+            </div>
+            <div id="recLoading" class="text-center py-5" style="display:none;">
+                <div class="spinner-fashion"></div>
+                <p class="mt-2 text-muted">AI正在为你思考搭配方案...</p>
+            </div>
+        </div>
+
+        <!-- ====== Page: 资讯 ====== -->
+        <div id="page-fashion" class="page-section">
+            <h4 class="fw-bold mb-3"><i class="bi bi-newspaper" style="color:var(--primary)"></i> 时尚资讯</h4>
+            <div class="mb-3">
+                <div class="btn-group btn-group-sm" role="group">
+                    <button class="btn btn-outline-primary active" onclick="filterFashion(this, '')">全部</button>
+                    <button class="btn btn-outline-primary" onclick="filterFashion(this, 'runway')">秀场</button>
+                    <button class="btn btn-outline-primary" onclick="filterFashion(this, 'trend')">趋势</button>
+                    <button class="btn btn-outline-primary" onclick="filterFashion(this, 'discount')">折扣</button>
+                </div>
+            </div>
+            <div id="fashionContent">
+                <div class="text-center py-5"><div class="spinner-fashion"></div><p class="mt-2 text-muted">加载中...</p></div>
+            </div>
+        </div>
+
+        <!-- ====== Page: 社区 ====== -->
+        <div id="page-community" class="page-section">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="fw-bold mb-0"><i class="bi bi-chat-dots" style="color:var(--primary)"></i> 穿搭社区</h4>
+                <button class="btn btn-primary" onclick="openCreatePost()"><i class="bi bi-plus-lg"></i> 发布</button>
+            </div>
+
+            <!-- 社区子导航 -->
+            <ul class="nav nav-pills nav-fill mb-3 gap-2" style="flex-wrap:nowrap;">
+                <li class="nav-item"><button class="nav-link active" onclick="switchCommunityTab(this,'feed')">🔥 推荐</button></li>
+                <li class="nav-item"><button class="nav-link" onclick="switchCommunityTab(this,'latest')">⏱ 最新</button></li>
+                <li class="nav-item"><button class="nav-link" onclick="switchCommunityTab(this,'mine')">👤 我的</button></li>
+                <li class="nav-item"><button class="nav-link" onclick="switchCommunityTab(this,'fav')">❤️ 收藏</button></li>
+            </ul>
+
+            <!-- 标签筛选 -->
+            <div id="communityTags" class="mb-3 d-flex flex-wrap gap-1">
+                <span class="badge bg-primary" style="cursor:pointer;font-size:0.85rem;" onclick="filterCommunity(this,'')">全部</span>
+            </div>
+
+            <!-- 帖子列表 -->
+            <div id="communityPosts"><div class="text-center py-5"><div class="spinner-fashion"></div></div></div>
+        </div>
+
+    </div><!-- /page-container -->
+</div><!-- /appMain -->
+
+<!-- ==================== 模态框: 添加/编辑衣物 ==================== -->
+<div class="modal fade" id="clothingModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="clothingModalTitle">添加衣物</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-2">
+                    <div class="col-7">
+                        <label class="form-label small">衣物名称</label>
+                        <input id="cmName" class="form-control" placeholder="如: 黑色西装外套">
+                    </div>
+                    <div class="col-5">
+                        <label class="form-label small">分类</label>
+                        <select id="cmCategory" class="form-select"></select>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small">品牌</label>
+                        <input id="cmBrand" class="form-control" placeholder="ZARA">
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small">颜色</label>
+                        <div class="input-group">
+                            <input id="cmColor" type="color" class="form-control form-control-color" value="#000000">
+                            <input id="cmColorName" class="form-control" placeholder="黑色">
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small">材质</label>
+                        <input id="cmMaterial" class="form-control" placeholder="羊毛混纺">
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small">季节</label>
+                        <select id="cmSeason" class="form-select">
+                            <option value="0">四季</option>
+                            <option value="1">春</option>
+                            <option value="2">夏</option>
+                            <option value="3">秋</option>
+                            <option value="4">冬</option>
+                        </select>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small">价格 (元)</label>
+                        <input id="cmPrice" type="number" class="form-control" placeholder="399">
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small">风格标签</label>
+                        <input id="cmStyleTags" class="form-control" placeholder="商务,简约">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small">衣物图片</label>
+                        <div class="input-group">
+                            <input id="cmImage" class="form-control" placeholder="👗 或 https://...">
+                            <button class="btn btn-outline-primary" type="button" onclick="document.getElementById('fileInput').click()">
+                                <i class="bi bi-upload"></i> 上传
+                            </button>
+                            <input id="fileInput" type="file" accept="image/*" style="display:none"
+                                   onchange="uploadImage(this)">
+                        </div>
+                        <div id="imagePreview" class="mt-1" style="display:none;">
+                            <img id="previewImg" src="" style="max-height:80px;border-radius:8px;">
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small">备注</label>
+                        <input id="cmDesc" class="form-control" placeholder="穿着感受...">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                <button class="btn btn-primary" onclick="saveClothing()">保存</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== 模态框: 发布帖子 ==================== -->
+<div class="modal fade" id="postModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">发布穿搭分享</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-2">
+                    <label class="form-label small fw-medium">标题</label>
+                    <input id="ptTitle" class="form-control" placeholder="如：今日通勤穿搭分享">
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small fw-medium">内容</label>
+                    <textarea id="ptContent" class="form-control" rows="3" placeholder="分享你的穿搭心得..."></textarea>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small fw-medium">标签</label>
+                    <div id="ptTags" class="d-flex flex-wrap gap-1"></div>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small fw-medium">图片</label>
+                    <div class="input-group">
+                        <input id="ptImageInput" class="form-control" placeholder="或上传图片">
+                        <button class="btn btn-outline-primary" onclick="addPostImageUrl()">添加URL</button>
+                        <button class="btn btn-outline-primary" onclick="document.getElementById('ptFileInput').click()">
+                            <i class="bi bi-upload"></i> 上传</button>
+                        <input id="ptFileInput" type="file" accept="image/*" style="display:none"
+                               onchange="uploadPostImage(this)">
+                    </div>
+                    <div id="ptImageList" class="mt-2 d-flex flex-wrap gap-2"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                <button class="btn btn-primary" onclick="submitPost()">发布</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== 模态框: 评论 ==================== -->
+<div class="modal fade" id="commentsModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">💬 评论</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="commentsBody" style="min-height:200px;max-height:400px;overflow-y:auto;">
+                <div class="text-center py-4"><div class="spinner-fashion"></div></div>
+            </div>
+            <div class="modal-footer p-2">
+                <div class="input-group">
+                    <input id="commentInput" class="form-control" placeholder="说点什么..." maxlength="1000"
+                           onkeydown="if(event.key==='Enter')submitComment()">
+                    <button class="btn btn-primary" onclick="submitComment()">发送</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== JavaScript ==================== -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/api/js/api.js"></script>
+<script>
+// ========================================
+// 全局状态
+// ========================================
+let CURRENT_USER = null;
+let categories = [];
+let editClothingId = null;
+let lastRecommendId = null;
+const modal = new bootstrap.Modal(document.getElementById('clothingModal'));
+const CITY_IDS = { '北京': '101010100', '上海': '101020100', '广州': '101280101', '深圳': '101280601',
+    '杭州': '101210101', '成都': '101270101', '武汉': '101200101', '南京': '101190101',
+    '西安': '101110101', '重庆': '101040100', '长沙': '101250101', '苏州': '101190401' };
+
+// ========================================
+// 登录 / 注册 / 登出 / Token验证
+// ========================================
+
+// 页面加载时验证Token（自动恢复登录状态）
+(function() {
+    const token = localStorage.getItem('outfit_token');
+    const uid = localStorage.getItem('outfit_userId');
+    if (token && uid) {
+        API.auth.verify(token)
+            .then(result => {
+                onAuthSuccess(result, localStorage.getItem('outfit_nickname') || '用户');
+            })
+            .catch(() => {
+                localStorage.removeItem('outfit_userId');
+                localStorage.removeItem('outfit_token');
+                localStorage.removeItem('outfit_nickname');
+            });
+    }
+})();
+
+function switchAuthTab(tab) {
+    document.getElementById('tabLogin').classList.toggle('active', tab === 'login');
+    document.getElementById('tabRegister').classList.toggle('active', tab === 'register');
+    document.getElementById('loginForm').style.display = tab === 'login' ? 'block' : 'none';
+    document.getElementById('registerForm').style.display = tab === 'register' ? 'block' : 'none';
+    document.getElementById('loginError').style.display = 'none';
+    document.getElementById('registerError').style.display = 'none';
+}
+
+async function doLogin() {
+    const username = document.getElementById('loginUsername').value.trim();
+    const password = document.getElementById('loginPassword').value;
+    const errEl = document.getElementById('loginError');
+    if (!username || !password) { showError(errEl, '请输入用户名和密码'); return; }
+
+    try {
+        const result = await API.auth.login(username, password);
+        onAuthSuccess(result, username);
+    } catch (e) {
+        showError(errEl, e.message);
+    }
+}
+
+async function doRegister() {
+    const username = document.getElementById('regUsername').value.trim();
+    const password = document.getElementById('regPassword').value;
+    const password2 = document.getElementById('regPassword2').value;
+    const nickname = document.getElementById('regNickname').value.trim() || username;
+    const errEl = document.getElementById('registerError');
+
+    if (!username || username.length < 3) { showError(errEl, '用户名至少3个字符'); return; }
+    if (!password || password.length < 6) { showError(errEl, '密码至少6位'); return; }
+    if (password !== password2) { showError(errEl, '两次密码不一致'); return; }
+
+    try {
+        const result = await API.auth.register(username, password, nickname);
+        onAuthSuccess(result, username);
+    } catch (e) {
+        showError(errEl, e.message);
+    }
+}
+
+function showError(el, msg) {
+    el.textContent = msg;
+    el.style.display = 'block';
+}
+
+function onAuthSuccess(result, displayName) {
+    CURRENT_USER = result;
+    localStorage.setItem('outfit_userId', result.userId);
+    localStorage.setItem('outfit_token', result.token);
+    localStorage.setItem('outfit_nickname', displayName);
+    document.getElementById('userNameDisplay').textContent = displayName;
+    document.getElementById('loginPage').style.display = 'none';
+    document.getElementById('appMain').style.display = 'block';
+
+    // 从URL hash恢复页面状态
+    const page = location.hash.replace('#', '') || 'dashboard';
+    showPage(page);
+
+    Promise.all([
+        loadDashboard(),
+        loadWardrobe(),
+        loadCategories(),
+        loadProfile(),
+        loadPreferences(),
+        loadFashion(),
+        loadCommunity()
+    ]);
+    getWeather();
+}
+
+function doLogout() {
+    localStorage.removeItem('outfit_userId');
+    localStorage.removeItem('outfit_token');
+    localStorage.removeItem('outfit_nickname');
+    CURRENT_USER = null;
+    document.getElementById('appMain').style.display = 'none';
+    document.getElementById('loginPage').style.display = 'flex';
+    // 清空表单
+    document.getElementById('loginUsername').value = '';
+    document.getElementById('loginPassword').value = '';
+}
+
+function userId() { return CURRENT_USER ? CURRENT_USER.userId : (localStorage.getItem('outfit_userId') || 0); }
+
+// ========================================
+// 页面切换
+// ========================================
+function switchPage(el) {
+    const page = el.dataset.page;
+    location.hash = page;
+    showPage(page);
+}
+function switchPageByName(name) {
+    location.hash = name;
+    showPage(name);
+}
+function showPage(name) {
+    document.querySelectorAll('.nav-link[data-page]').forEach(l => {
+        l.classList.toggle('active', l.dataset.page === name);
+    });
+    document.querySelectorAll('.page-section').forEach(p => p.classList.remove('active'));
+    const el = document.getElementById('page-' + name);
+    if (el) el.classList.add('active');
+}
+// 监听hash变化（浏览器前进/后退）
+window.addEventListener('hashchange', () => {
+    const page = location.hash.replace('#', '') || 'dashboard';
+    showPage(page);
+});
+
+// ========================================
+// 首页
+// ========================================
+async function loadDashboard() {
+    try {
+        const items = await API.wardrobe.list(userId());
+        document.getElementById('dashWardrobeCount').textContent = items.length;
+        const totalWear = items.reduce((s, i) => s + (i.wearCount || 0), 0);
+        document.getElementById('dashWearCount').textContent = totalWear;
+    } catch (e) { console.error(e); }
+}
+
+async function getWeather() {
+    const cityInput = document.getElementById('recCity').value.trim() || '北京';
+    const cityId = CITY_IDS[cityInput] || '101010100';
+    try {
+        const w = await API.weather.get(cityId);
+        document.getElementById('weatherLoading').style.display = 'none';
+        document.getElementById('weatherDisplay').style.display = 'block';
+        document.getElementById('dashWeatherTemp').textContent = w.temp;
+        document.getElementById('dashWeatherCond').textContent = w.conditionDesc || '☀️ 晴';
+        document.getElementById('dashWeatherHumidity').textContent = w.humidity || '-';
+        document.getElementById('dashWeatherCity').textContent = cityInput;
+    } catch (e) {
+        document.getElementById('weatherLoading').innerHTML = '<p class="text-muted">☁️ 天气加载失败，稍后重试</p>';
+    }
+}
+
+async function quickRecommend() {
+    switchPageByName('recommend');
+    document.getElementById('recOccasion').value = '日常通勤';
+    await getRecommendation();
+}
+
+// ========================================
+// 衣柜
+// ========================================
+async function loadCategories() {
+    try {
+        // 从预置数据获取分类
+        const resp = await fetch('/api/wardrobe/1'); // 仅用于获取分类
+        const json = await resp.json();
+        const items = json.data || [];
+        // 构建分类列表
+        if (items.length === 0) {
+            // 使用演示分类
+            categories = [
+                {id:1,name:'外套'},{id:2,name:'上衣'},{id:3,name:'裤装'},
+                {id:4,name:'裙装'},{id:5,name:'鞋履'},{id:6,name:'配饰'},{id:7,name:'包袋'}
+            ];
+        }
+    } catch (e) {
+        categories = [{id:1,name:'外套'},{id:2,name:'上衣'},{id:3,name:'裤装'},
+                      {id:4,name:'裙装'},{id:5,name:'鞋履'},{id:6,name:'配饰'},{id:7,name:'包袋'}];
+    }
+    // 填充分类下拉
+    const sel = document.getElementById('cmCategory');
+    sel.innerHTML = categories.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+    const filter = document.getElementById('wardrobeCategoryFilter');
+    filter.innerHTML = '<option value="">全部分类</option>' +
+        categories.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+}
+
+async function loadWardrobe() {
+    const cat = document.getElementById('wardrobeCategoryFilter').value;
+    const season = document.getElementById('wardrobeSeasonFilter').value;
+    try {
+        const items = await API.wardrobe.list(userId(), cat || null, season || null);
+        const container = document.getElementById('wardrobeContent');
+        if (!items || items.length === 0) {
+            container.innerHTML = `<div class="empty-state">
+                <div class="icon">👗</div>
+                <h5>衣柜空空的</h5>
+                <p>点击右上角"添加衣物"开始打造你的数字衣橱</p>
+            </div>`;
+            return;
+        }
+        container.innerHTML = '<div class="clothes-grid">' + items.map(item => `
+            <div class="clothes-card" onclick="showClothingDetail(${item.id}, '${item.name.replace(/'/g,"\\'")}')">
+                <div class="img-wrap">${item.imageUrl || getCategoryIcon(item.categoryId)}</div>
+                <div class="info">
+                    <h6>${item.name}</h6>
+                    <small>${item.colorName || ''} ${item.brand || ''}</small>
+                    <div class="mt-1"><span class="badge bg-light text-dark">👗 ${item.categoryName||'其他'}</span>
+                    ${item.wearCount > 0 ? `<span class="badge bg-light text-dark ms-1">穿${item.wearCount}次</span>` : ''}</div>
+                </div>
+            </div>
+        `).join('') + '</div>';
+        document.getElementById('dashOutfits').textContent = items.length;
+    } catch (e) {
+        document.getElementById('wardrobeContent').innerHTML =
+            `<div class="empty-state"><div class="icon">😅</div><p>${e.message}</p></div>`;
+    }
+}
+
+function getCategoryIcon(catId) {
+    const icons = {1:'🧥',2:'👔',3:'👖',4:'👗',5:'👠',6:'💍',7:'👜'};
+    return icons[catId] || '👕';
+}
+
+function openAddClothing(item) {
+    editClothingId = null;
+    document.getElementById('clothingModalTitle').textContent = '添加衣物';
+    ['cmName','cmBrand','cmColorName','cmMaterial','cmImage','cmDesc','cmPrice','cmStyleTags'].forEach(
+        id => document.getElementById(id).value = '');
+    document.getElementById('cmColor').value = '#000000';
+    document.getElementById('cmSeason').value = '0';
+    if (categories.length && document.getElementById('cmCategory').options.length > 0) {
+        document.getElementById('cmCategory').selectedIndex = 0;
+    }
+    modal.show();
+}
+
+async function saveClothing() {
+    const data = {
+        name: document.getElementById('cmName').value.trim(),
+        categoryId: parseInt(document.getElementById('cmCategory').value),
+        brand: document.getElementById('cmBrand').value.trim(),
+        color: document.getElementById('cmColor').value,
+        colorName: document.getElementById('cmColorName').value.trim(),
+        material: document.getElementById('cmMaterial').value.trim(),
+        season: parseInt(document.getElementById('cmSeason').value),
+        price: parseFloat(document.getElementById('cmPrice').value) || null,
+        styleTags: document.getElementById('cmStyleTags').value.trim(),
+        imageUrl: document.getElementById('cmImage').value.trim(),
+        description: document.getElementById('cmDesc').value.trim()
+    };
+    if (!data.name) { alert('请输入衣物名称'); return; }
+    try {
+        await API.wardrobe.add(userId(), data);
+        modal.hide();
+        loadWardrobe();
+        loadDashboard();
+    } catch (e) { alert('保存失败: ' + e.message); }
+}
+
+// ===== 文件上传 =====
+async function uploadImage(input) {
+    const file = input.files[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) { alert('请选择图片文件'); return; }
+    if (file.size > 10 * 1024 * 1024) { alert('图片不能超过10MB'); return; }
+
+    const btn = document.querySelector('.input-group .btn');
+    const originalText = btn.innerHTML;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> 上传中';
+    btn.disabled = true;
+
+    try {
+        const result = await API.upload.image(file, 'clothes');
+        document.getElementById('cmImage').value = result.url;
+        document.getElementById('previewImg').src = result.url;
+        document.getElementById('imagePreview').style.display = 'block';
+    } catch (e) {
+        alert('上传失败: ' + e.message);
+    } finally {
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+        input.value = '';
+    }
+}
+
+function showClothingDetail(id, name) {
+    alert('💡 ' + name + '\n（详情编辑功能开发中，可在衣柜列表中查看）');
+}
+
+// ========================================
+// 个人档案
+// ========================================
+async function loadProfile() {
+    loadMemory(); // 加载偏好记忆
+    try {
+        const p = await API.body.latestProfile(userId());
+        if (p) {
+            document.getElementById('pfHeight').value = p.height || '';
+            document.getElementById('pfWeight').value = p.weight || '';
+            document.getElementById('pfWaist').value = p.waistline || '';
+            document.getElementById('pfHip').value = p.hipSize || '';
+            document.getElementById('pfBodyShape').value = p.bodyShape || '';
+            document.getElementById('pfNote').value = p.statusNote || '';
+            if (p.bmi) showBMI(p.bmi);
+        }
+    } catch (e) { /* 首次使用，无数据 */ }
+}
+
+async function loadPreferences() {
+    try {
+        const p = await API.body.preference(userId());
+        if (p) {
+            document.getElementById('pfStyles').value = p.stylePreferences || '';
+            document.getElementById('pfColors').value = p.colorPreferences || '';
+            document.getElementById('pfColorAvoid').value = p.colorAvoid || '';
+            document.getElementById('pfOccasions').value = p.frequentOccasions || '';
+            document.getElementById('pfBudget').value = p.budgetRange || 'flexible';
+        }
+    } catch (e) { /* 无偏好 */ }
+}
+
+// ===== 偏好记忆 =====
+async function loadMemory() {
+    try {
+        const prefs = await API.memory.preferences(userId());
+        const container = document.getElementById('memoryPreferences');
+        if (!prefs || prefs.length === 0) {
+            container.innerHTML = '<span class="text-muted small">暂无数据，去社区浏览/点赞一些帖子吧</span>';
+        } else {
+            const maxScore = prefs[0].score || 1;
+            container.innerHTML = prefs.map(p => {
+                const pct = (p.score / maxScore * 100).toFixed(0);
+                return `<span class="badge" style="background:linear-gradient(135deg,var(--primary),var(--accent));font-size:0.9rem;padding:0.4rem 0.8rem;opacity:${Math.max(0.3, pct/100)};">
+                    ${p.tag} <span style="font-weight:300;font-size:0.75rem;">${pct}%</span></span>`;
+            }).join('');
+        }
+
+        const timeline = await API.memory.timeline(userId());
+        const tlEl = document.getElementById('memoryTimeline');
+        if (timeline && timeline.length > 0) {
+            const active = timeline.filter(t => t.active).map(t => t.tag).join('、');
+            const archived = timeline.filter(t => !t.active).map(t =>
+                `「${t.tag}」(${t.lastActiveMonth})`).join('、');
+            let html = '';
+            if (active) html += `🎯 当前偏好：${active}`;
+            if (archived) html += `<br>📜 风格变迁：${archived}`;
+            tlEl.innerHTML = html;
+        }
+    } catch (e) { /* ignore */ }
+}
+
+async function saveBodyProfile() {
+    const data = {
+        height: parseFloat(document.getElementById('pfHeight').value) || null,
+        weight: parseFloat(document.getElementById('pfWeight').value) || null,
+        waistline: parseFloat(document.getElementById('pfWaist').value) || null,
+        hipSize: parseFloat(document.getElementById('pfHip').value) || null,
+        bodyShape: document.getElementById('pfBodyShape').value,
+        statusNote: document.getElementById('pfNote').value.trim()
+    };
+    try {
+        const result = await API.body.saveProfile(userId(), data);
+        if (result.bmi) showBMI(result.bmi);
+        alert('✅ 体质信息已保存');
+    } catch (e) { alert('保存失败: ' + e.message); }
+}
+
+function showBMI(bmi) {
+    const el = document.getElementById('bmiDisplay');
+    el.style.display = 'block';
+    let status = '正常';
+    if (bmi < 18.5) status = '偏瘦';
+    else if (bmi >= 24) status = '偏重';
+    el.textContent = `📊 BMI: ${bmi} (${status})`;
+}
+
+async function savePreferences() {
+    const data = {
+        stylePreferences: document.getElementById('pfStyles').value.trim(),
+        colorPreferences: document.getElementById('pfColors').value.trim(),
+        colorAvoid: document.getElementById('pfColorAvoid').value.trim(),
+        frequentOccasions: document.getElementById('pfOccasions').value.trim(),
+        budgetRange: document.getElementById('pfBudget').value
+    };
+    try {
+        await API.body.savePreference(userId(), data);
+        alert('✅ 偏好设置已保存');
+    } catch (e) { alert('保存失败: ' + e.message); }
+}
+
+// ========================================
+// 穿搭推荐
+// ========================================
+async function getRecommendation() {
+    const data = {
+        occasion: document.getElementById('recOccasion').value,
+        mood: document.getElementById('recMood').value.trim() || '无特别倾向',
+        cityName: document.getElementById('recCity').value.trim() || '北京'
+    };
+    await doRecommend(() => API.recommend.get(userId(), data), 'hybrid');
+}
+
+async function getRuleRecommendation() {
+    const data = {
+        occasion: document.getElementById('recOccasion').value,
+        mood: document.getElementById('recMood').value.trim() || '无特别倾向',
+        cityName: document.getElementById('recCity').value.trim() || '北京'
+    };
+    await doRecommend(() => API.recommend.ruleOnly(userId(), data), 'rule');
+}
+
+async function doRecommend(callApi, mode) {
+    const resultDiv = document.getElementById('recResult');
+    const loadingDiv = document.getElementById('recLoading');
+    resultDiv.style.display = 'none';
+    loadingDiv.style.display = 'block';
+
+    try {
+        const result = await callApi();
+        loadingDiv.style.display = 'none';
+        lastRecommendId = result.id;
+
+        document.getElementById('recTitle').textContent = result.title || '今日穿搭推荐';
+        document.getElementById('recModeBadge').textContent = mode;
+        document.getElementById('recModeBadge').className = 'badge ms-2 ' +
+            (mode === 'hybrid' ? 'bg-info' : 'bg-secondary');
+        document.getElementById('recWeather').textContent = result.weatherSummary || '';
+        document.getElementById('recExplanation').innerHTML = (result.explanation || '').replace(/\n/g, '<br>');
+        document.getElementById('recQuestion').textContent = result.followUpQuestion || '你觉得这套搭配怎么样？';
+
+        // 渲染穿搭方案
+        const container = document.getElementById('recOutfits');
+        if (result.outfits && result.outfits.length > 0) {
+            container.innerHTML = result.outfits.map((outfit, idx) => `
+                <div class="outfit-card">
+                    <div class="outfit-title">${idx === 0 ? '⭐ ' : '🔄 '} ${outfit.name || '搭配方案'}</div>
+                    ${outfit.description ? `<p class="small text-muted mb-2">${outfit.description}</p>` : ''}
+                    ${outfit.items ? outfit.items.map(item => `
+                        <div class="outfit-item">
+                            ${item.color ? `<span class="color-dot" style="background:${item.color}"></span>` :
+                                `<span class="color-dot" style="background:#ddd"></span>`}
+                            <div class="flex-grow-1">
+                                <strong>${item.name || '单品'}</strong>
+                                <span class="text-muted ms-2 small">
+                                    ${[item.colorName, item.brand].filter(Boolean).join(' · ')}
+                                </span>
+                            </div>
+                            ${item.categoryName ? `<span class="badge bg-light text-dark">${item.categoryName}</span>` : ''}
+                        </div>
+                    `).join('') : '<p class="text-muted small">暂无详细单品列表</p>'}
+                    ${outfit.occasionNote ? `<div class="mt-2 small text-muted">${outfit.occasionNote}</div>` : ''}
+                </div>
+            `).join('');
+        } else if (result.llmSuggestion) {
+            // 纯LLM结果（无结构化单品）
+            container.innerHTML = `<div class="card"><div class="card-body">${result.llmSuggestion.replace(/\n/g, '<br>')}</div></div>`;
+        } else {
+            container.innerHTML = '<div class="empty-state"><p>暂无推荐方案，请先添加衣物</p></div>';
+        }
+
+        resultDiv.style.display = 'block';
+        resultDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } catch (e) {
+        loadingDiv.style.display = 'none';
+        alert('推荐失败: ' + e.message);
+    }
+}
+
+function submitFeedback(fb) {
+    if (lastRecommendId) {
+        API.recommend.feedback({ recordId: lastRecommendId, feedback: fb })
+            .then(() => alert(fb === 1 ? '😊 谢谢喜欢！我会继续加油' : '💪 我会努力改进！'))
+            .catch(() => {});
+    }
+}
+
+// ========================================
+// 时尚资讯
+// ========================================
+let currentFashionFilter = '';
+
+async function loadFashion() {
+    try {
+        const items = await API.fashion.list(currentFashionFilter || null);
+        const container = document.getElementById('fashionContent');
+        if (!items || items.length === 0) {
+            container.innerHTML = `<div class="empty-state"><div class="icon">📰</div><h5>暂无资讯</h5></div>`;
+            return;
+        }
+        container.innerHTML = '<div class="row g-3">' + items.map(item => `
+            <div class="col-md-6">
+                <div class="card h-100" style="cursor:pointer;" onclick="showFashionDetail(${item.id})">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span class="badge ${item.sourceType === 'discount' ? 'bg-danger' : 'bg-info'}">
+                                ${item.sourceTypeLabel || item.sourceType}</span>
+                            <small class="text-muted">${formatTime(item.publishTime)}</small>
+                        </div>
+                        <h6 class="fw-bold mb-1">${item.title}</h6>
+                        <p class="small text-muted mb-0">${item.summary || item.sourceName || ''}</p>
+                        ${item.tags ? `<div class="mt-2">${item.tags.split(',').map(t =>
+                            `<span class="badge bg-light text-dark me-1">${t}</span>`).join('')}</div>` : ''}
+                    </div>
+                </div>
+            </div>
+        `).join('') + '</div>';
+    } catch (e) {
+        document.getElementById('fashionContent').innerHTML =
+            `<div class="empty-state"><div class="icon">📰</div><p>暂无资讯数据</p></div>`;
+    }
+}
+
+function filterFashion(btn, type) {
+    document.querySelectorAll('.btn-group .btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentFashionFilter = type;
+    loadFashion();
+}
+
+async function showFashionDetail(id) {
+    try {
+        const item = await API.fashion.detail(id);
+        if (item) {
+            alert(`📰 ${item.title}\n\n${item.summary || '暂无摘要'}\n\n来源: ${item.sourceName || '未知'}`);
+        }
+    } catch (e) { /* ignore */ }
+}
+
+// ========================================
+// 工具函数
+// ========================================
+function formatTime(t) {
+    if (!t) return '';
+    const d = new Date(t);
+    return `${d.getMonth()+1}月${d.getDate()}日`;
+}
+
+// ========================================
+// 社区
+// ========================================
+let communityMode = 'feed';
+let communityTag = '';
+
+async function loadCommunity() {
+    const uid = userId();
+    // 加载标签
+    try {
+        const tags = await API.community.tags();
+        const container = document.getElementById('communityTags');
+        container.innerHTML = '<span class="badge bg-primary filter-tag" style="cursor:pointer;font-size:0.85rem;" onclick="filterCommunity(this,\'\')">全部</span>'
+            + tags.map(t => `<span class="badge bg-light text-dark filter-tag" style="cursor:pointer;font-size:0.85rem;" onclick="filterCommunity(this,'${t}')">${t}</span>`).join('');
+    } catch (e) {}
+
+    await loadPosts();
+}
+
+async function loadPosts() {
+    const uid = userId();
+    try {
+        let posts;
+        if (communityMode === 'feed') posts = await API.community.feed(uid, 1);
+        else if (communityMode === 'latest') posts = await API.community.posts(communityTag || null, 1, uid);
+        else if (communityMode === 'mine') posts = await API.community.my(uid, 1);
+        else posts = await API.community.myFavorites(uid, 1);
+
+        const container = document.getElementById('communityPosts');
+        if (!posts || posts.length === 0) {
+            container.innerHTML = `<div class="empty-state"><div class="icon">📝</div><h5>暂无内容</h5>
+                <p>${communityMode === 'mine' ? '你还未发布过穿搭分享' : communityMode === 'fav' ? '还没有收藏的帖子' : '快来发布第一篇穿搭分享吧！'}</p></div>`;
+            return;
+        }
+        container.innerHTML = posts.map(p => renderPostCard(p)).join('');
+    } catch (e) {
+        document.getElementById('communityPosts').innerHTML =
+            `<div class="empty-state"><div class="icon">😅</div><p>${e.message}</p></div>`;
+    }
+}
+
+function renderPostCard(p) {
+    const tagsHtml = p.tags ? p.tags.map(t => `<span class="badge bg-light text-dark" style="font-size:0.75rem;">${t}</span>`).join(' ') : '';
+    const imagesHtml = p.images && p.images.length > 0
+        ? `<div class="d-flex gap-1 mt-1 overflow-auto">${p.images.map(img =>
+            `<img src="${img}" style="height:80px;border-radius:6px;cursor:pointer;" onclick="window.open('${img}')">`).join('')}</div>`
+        : '';
+    return `<div class="card mb-3">
+        <div class="card-body">
+            <div class="d-flex justify-content-between mb-1">
+                <div><strong>${p.authorName || '匿名'}</strong>
+                <span class="text-muted ms-2" style="font-size:0.8rem;">${formatTime(p.createdAt)}</span></div>
+                ${p.userId === userId() ? `<button class="btn btn-sm btn-outline-danger py-0" onclick="deletePost(${p.id})">删除</button>` : ''}
+            </div>
+            <h6 class="fw-bold mb-1">${p.title || ''}</h6>
+            ${p.content ? `<p class="small mb-1 text-muted">${p.content}</p>` : ''}
+            ${imagesHtml}
+            <div class="mt-1 mb-1">${tagsHtml}</div>
+            <div class="d-flex gap-3 mt-2 pt-2 border-top">
+                <button class="btn btn-sm ${p.liked ? 'btn-primary' : 'btn-outline-primary'} py-0" onclick="toggleLike(${p.id},this)">
+                    ❤️ ${p.likeCount || 0}</button>
+                <button class="btn btn-sm btn-outline-primary py-0" onclick="showComments(${p.id})">
+                    💬 ${p.commentCount || 0}</button>
+                <button class="btn btn-sm ${p.favorited ? 'btn-warning' : 'btn-outline-warning'} py-0" onclick="toggleFav(${p.id},this)">
+                    🔖 ${p.favoriteCount || 0}</button>
+            </div>
+        </div>
+    </div>`;
+}
+
+function switchCommunityTab(el, mode) {
+    document.querySelectorAll('#page-community .nav-pills .nav-link').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+    communityMode = mode;
+    loadPosts();
+}
+
+function filterCommunity(el, tag) {
+    document.querySelectorAll('#communityTags .filter-tag').forEach(b => {
+        b.classList.remove('bg-primary');
+        b.classList.add('bg-light', 'text-dark');
+    });
+    el.classList.remove('bg-light', 'text-dark');
+    el.classList.add('bg-primary');
+    communityTag = tag;
+    loadPosts();
+}
+
+// ===== 发布帖子 =====
+let postImages = [];
+const postModal = new bootstrap.Modal(document.getElementById('postModal'));
+
+function openCreatePost() {
+    postImages = [];
+    document.getElementById('ptTitle').value = '';
+    document.getElementById('ptContent').value = '';
+    document.getElementById('ptImageInput').value = '';
+    document.getElementById('ptImageList').innerHTML = '';
+    // 加载标签
+    API.community.tags().then(tags => {
+        const container = document.getElementById('ptTags');
+        container.innerHTML = tags.map(t =>
+            `<span class="badge bg-light text-dark" style="cursor:pointer;font-size:0.85rem;" onclick="togglePostTag(this,'${t}')">${t}</span>`
+        ).join('');
+    }).catch(() => {});
+    postModal.show();
+}
+
+function togglePostTag(el, tag) {
+    el.classList.toggle('bg-primary');
+    el.classList.toggle('bg-light');
+    el.classList.toggle('text-dark');
+}
+
+function addPostImageUrl() {
+    const url = document.getElementById('ptImageInput').value.trim();
+    if (!url) return;
+    addImageToList(url);
+    document.getElementById('ptImageInput').value = '';
+}
+
+async function uploadPostImage(input) {
+    const file = input.files[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) { alert('请选择图片文件'); return; }
+    if (file.size > 10 * 1024 * 1024) { alert('图片不能超过10MB'); return; }
+
+    const btn = document.querySelector('#postModal .btn-outline-primary .bi-upload').parentElement;
+    const original = btn.innerHTML;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span>';
+    btn.disabled = true;
+
+    try {
+        const result = await API.upload.image(file, 'community');
+        addImageToList(result.url);
+    } catch (e) { alert('上传失败: ' + e.message); }
+    finally {
+        btn.innerHTML = original;
+        btn.disabled = false;
+        input.value = '';
+    }
+}
+
+function addImageToList(url) {
+    postImages.push(url);
+    document.getElementById('ptImageList').innerHTML = postImages.map((u, i) =>
+        `<div style="position:relative;display:inline-block;">
+            <img src="${u}" style="height:70px;width:70px;object-fit:cover;border-radius:8px;border:1px solid var(--border);">
+            <span onclick="postImages.splice(${i},1);this.parentElement.parentElement.innerHTML=postImages.map((uu,ii)=>'<div...>').join('')"
+                  style="position:absolute;top:-6px;right:-6px;background:red;color:white;border-radius:50%;width:18px;height:18px;font-size:12px;text-align:center;cursor:pointer;line-height:18px;">×</span>
+        </div>`
+    ).join('');
+    // 简化删除方式：重新渲染
+    renderPostImages();
+}
+
+function renderPostImages() {
+    document.getElementById('ptImageList').innerHTML = postImages.map((u, i) =>
+        `<div style="position:relative;display:inline-block;">
+            <img src="${u}" style="height:70px;width:70px;object-fit:cover;border-radius:8px;border:1px solid var(--border);">
+            <span onclick="postImages.splice(${i},1);renderPostImages()"
+                  style="position:absolute;top:-6px;right:-6px;background:#ff4757;color:white;border-radius:50%;width:20px;height:20px;font-size:13px;text-align:center;cursor:pointer;line-height:20px;">×</span>
+        </div>`
+    ).join('');
+}
+
+async function submitPost() {
+    const title = document.getElementById('ptTitle').value.trim();
+    const content = document.getElementById('ptContent').value.trim();
+    if (!title) { alert('请输入标题'); return; }
+
+    const selectedTags = [];
+    document.querySelectorAll('#ptTags .badge.bg-primary').forEach(el => {
+        selectedTags.push(el.textContent);
+    });
+
+    try {
+        await API.community.create(userId(), { title, content, images: postImages, tags: selectedTags });
+        postModal.hide();
+        loadPosts();
+    } catch (e) { alert('发布失败: ' + e.message); }
+}
+
+// ===== 互动 =====
+async function toggleLike(postId, btn) {
+    try {
+        const result = await API.community.like(postId, userId());
+        btn.classList.toggle('btn-primary', result.liked);
+        btn.classList.toggle('btn-outline-primary', !result.liked);
+        const count = parseInt(btn.textContent.match(/\d+/)?.[0] || '0');
+        btn.textContent = `❤️ ${result.liked ? count + 1 : Math.max(0, count - 1)}`;
+    } catch (e) { alert(e.message); }
+}
+
+async function toggleFav(postId, btn) {
+    try {
+        const result = await API.community.favorite(postId, userId());
+        btn.classList.toggle('btn-warning', result.favorited);
+        btn.classList.toggle('btn-outline-warning', !result.favorited);
+        const count = parseInt(btn.textContent.match(/\d+/)?.[0] || '0');
+        btn.textContent = `🔖 ${result.favorited ? count + 1 : Math.max(0, count - 1)}`;
+    } catch (e) { alert(e.message); }
+}
+
+async function deletePost(postId) {
+    if (!confirm('确定删除这篇帖子吗？')) return;
+    try {
+        await API.community.delete(postId, userId());
+        loadPosts();
+    } catch (e) { alert(e.message); }
+}
+
+// ===== 评论 =====
+let currentCommentPostId = null;
+let commentsModalInstance = null;
+
+async function showComments(postId) {
+    currentCommentPostId = postId;
+    document.getElementById('commentInput').value = '';
+
+    if (!commentsModalInstance) {
+        const el = document.getElementById('commentsModal');
+        if (el) commentsModalInstance = new bootstrap.Modal(el);
+    }
+    commentsModalInstance?.show();
+
+    await loadComments(postId);
+}
+
+async function loadComments(postId) {
+    const body = document.getElementById('commentsBody');
+    try {
+        const comments = await API.community.comments(postId, userId());
+        if (!comments || comments.length === 0) {
+            body.innerHTML = '<p class="text-center text-muted py-4 mb-0">暂无评论，来说点什么吧 💬</p>';
+            return;
+        }
+        body.innerHTML = comments.map(c => `
+            <div class="d-flex justify-content-between align-items-start mb-2 pb-2" style="border-bottom:1px solid var(--border);">
+                <div style="flex:1;">
+                    <div>
+                        <strong style="font-size:0.85rem;">${c.userName}</strong>
+                        ${c.replyToName ? `<span style="font-size:0.75rem;color:var(--text-muted);"> 回复 @${c.replyToName}</span>` : ''}
+                        <span style="font-size:0.7rem;color:var(--text-muted);margin-left:8px;">${formatTime(c.createdAt)}</span>
+                    </div>
+                    <p class="mb-0 small mt-1">${c.content}</p>
+                </div>
+                ${c.userId === userId()
+                    ? `<button class="btn btn-sm py-0 px-1 text-danger" style="font-size:0.75rem;" onclick="deleteComment(${c.id})">×</button>`
+                    : ''}
+            </div>
+        `).join('');
+        // 滚动到底部
+        body.scrollTop = body.scrollHeight;
+    } catch (e) {
+        body.innerHTML = `<p class="text-center text-danger py-4 mb-0">${e.message}</p>`;
+    }
+}
+
+async function submitComment() {
+    const content = document.getElementById('commentInput').value.trim();
+    if (!content || !currentCommentPostId) return;
+
+    const btn = document.querySelector('#commentsModal .modal-footer .btn-primary');
+    btn.disabled = true;
+    btn.textContent = '发送中...';
+
+    try {
+        await API.community.addComment(currentCommentPostId, userId(), { content });
+        document.getElementById('commentInput').value = '';
+        await loadComments(currentCommentPostId);
+        loadPosts(); // 刷新帖子列表更新评论数
+    } catch (e) {
+        alert('评论失败: ' + e.message);
+    } finally {
+        btn.disabled = false;
+        btn.textContent = '发送';
+    }
+}
+
+async function deleteComment(commentId) {
+    if (!confirm('确定删除这条评论？')) return;
+    try {
+        await API.community.deleteComment(commentId, userId());
+        if (currentCommentPostId) {
+            await loadComments(currentCommentPostId);
+            loadPosts();
+        }
+    } catch (e) {
+        alert(e.message);
+    }
+}
+</script>
+
+</body>
+</html>

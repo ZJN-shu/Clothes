@@ -1,0 +1,93 @@
+# ============================================================
+# 主配置（公共模板，可上传 GitHub）
+# 敏感信息请填入 application-local.yml（gitignored）
+# 或通过环境变量注入
+# ============================================================
+
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+
+spring:
+  application:
+    name: outfit-assistant
+
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+  # 激活配置: dev（通用开发设置）+ local（本地密钥）
+  # 首次使用请复制 application-local.example.yml 为 application-local.yml
+  profiles:
+    active: dev,local
+
+  datasource:
+    url: jdbc:mysql://localhost:3306/outfit_assistant?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai&useSSL=false
+    username: root
+    password: ${DB_PASSWORD:root}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      database: 0
+      timeout: 3000ms
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 0
+
+# MyBatis-Plus
+mybatis-plus:
+  mapper-locations: classpath:mapper/**/*.xml
+  type-aliases-package: com.outfit.assistant.module.**.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    db-config:
+      id-type: auto
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+# Knife4j / Swagger
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs
+
+knife4j:
+  enable: true
+  setting:
+    language: zh-CN
+
+# 阿里云 OSS（填入 local 配置覆盖）
+aliyun:
+  oss:
+    endpoint: ${OSS_ENDPOINT:oss-cn-beijing.aliyuncs.com}
+    bucket: ${OSS_BUCKET:your-bucket}
+    access-key-id: ${OSS_ACCESS_KEY_ID:}
+    access-key-secret: ${OSS_ACCESS_KEY_SECRET:}
+
+# LLM 配置（AI推荐引擎）
+llm:
+  base-url: https://dashscope.aliyuncs.com/compatible-mode
+  api-key: ${LLM_API_KEY:}
+  model: qwen-turbo
+
+# 天气API
+weather:
+  api:
+    key: ${WEATHER_API_KEY:}
+    base-url: https://devapi.qweather.com/v7
+
+logging:
+  level:
+    com.outfit.assistant: debug
